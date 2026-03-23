@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ubuntu Storage Monitor</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f0f4f8;
+        margin: 0;
+        padding: 20px;
+        color: #333;
+      }
+      h1 {
+        text-align: center;
+        color: #2c3e50;
+        font-size: 36px;
+        margin-bottom: 20px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        background-color: #fff;
+      }
+      th,
+      td {
+        padding: 15px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+        font-size: 18px;
+      }
+      th {
+        background-color: #3498db;
+        color: white;
+        font-weight: bold;
+      }
+      tr:nth-child(even) {
+        background-color: #f9f9f9;
+      }
+      tr:hover {
+        background-color: #e6f0fa;
+      }
+      .highlight {
+        background-color: #e0f7fa;
+        font-weight: bold;
+        color: #2c3e50;
+      }
+      .warning {
+        background-color: #ffcccc;
+        color: #a94442;
+        font-weight: bold;
+      }
+      .alert {
+        text-align: center;
+        padding: 10px;
+        margin: 10px 0;
+        font-size: 18px;
+        border-radius: 5px;
+      }
+      .alert-safe {
+        background-color: #d4edda;
+        color: #155724;
+      }
+      .alert-warning {
+        background-color: #f8d7da;
+        color: #721c24;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Ubuntu Storage Monitor: apis.com.la (202.137.147.5)</h1>
+    <table>
+      <tr>
+        <th>Device</th>
+        <th>Mount Point</th>
+        <th>Filesystem Type</th>
+        <th>Total (GB)</th>
+        <th>Used (GB)</th>
+        <th>Free (GB)</th>
+        <th>Usage (%)</th>
+      </tr>
+      {% for partition in storage_data %}
+      <tr {% if partition.percent_used>
+        80 and partition.mountpoint == '/' %}class="warning"{% elif
+        partition.mountpoint == '/' %}class="highlight"{% endif %}>
+        <td>{{ partition.device }}</td>
+        <td>{{ partition.mountpoint }}</td>
+        <td>{{ partition.fstype }}</td>
+        <td>{{ partition.total }}</td>
+        <td>{{ partition.used }}</td>
+        <td>{{ partition.free }}</td>
+        <td>{{ partition.percent_used }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    <div
+      class="alert {% if alert %}alert-warning{% else %}alert-safe{% endif %}"
+    >
+      {% if alert %} WARNING: Root partition usage exceeds 80%! An email alert
+      has been sent. {% else %} All storage levels are safe. {% endif %}
+    </div>
+  </body>
+</html>
